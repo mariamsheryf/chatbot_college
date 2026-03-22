@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Chatbot</title>
+<style>
+body {background:#0f172a;color:white;font-family:Arial;display:flex;justify-content:center;align-items:center;height:100vh;}
+.chat-container{width:400px;background:#1e293b;padding:20px;border-radius:15px;box-shadow:0 0 20px rgba(0,0,0,0.5);}
+#chat-box{height:300px;overflow-y:auto;background:#020617;padding:10px;border-radius:10px;margin-bottom:10px;}
+.message{margin:5px 0;padding:8px;border-radius:8px;}
+.user{background:#2563eb;text-align:right;}
+.bot{background:#16a34a;text-align:left;}
+.input-area{display:flex;}
+input{flex:1;padding:10px;border:none;border-radius:8px;}
+button{padding:10px;margin-left:5px;background:#2563eb;border:none;color:white;border-radius:8px;cursor:pointer;}
+</style>
+</head>
+<body>
+<div class="chat-container">
+<h2>AI Chatbot</h2>
+<div id="chat-box"></div>
+<div class="input-area">
+<input type="text" id="user-input" placeholder="Type a message..." />
+<button onclick="sendMessage()">Send</button>
+</div>
+</div>
+
+<script>
+async function sendMessage() {
+    const input = document.getElementById("user-input");
+    const chatBox = document.getElementById("chat-box");
+    const message = input.value;
+    if (!message) return;
+
+    chatBox.innerHTML += `<div class="message user">${message}</div>`;
+    input.value = "";
+
+    try {
+        const response = await fetch("/chat", {
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({message})
+        });
+
+        const data = await response.json();
+        chatBox.innerHTML += `<div class="message bot">${data.reply}</div>`;
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+    } catch (error) {
+        chatBox.innerHTML += `<div class="message bot">Error connecting...</div>`;
+    }
+}
+
+document.getElementById("user-input").addEventListener("keypress", function(e){
+    if(e.key==="Enter"){sendMessage();}
+});
+</script>
+</body>
+</html>
